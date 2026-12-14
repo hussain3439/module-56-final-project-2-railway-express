@@ -83,3 +83,36 @@
 - No mobile app pages (web only per project boundary).
 - No cancel/refund pages (postponed to Later).
 - No seat-lock confirmation pages (postponed to Later).
+
+---
+
+## 8. Homepage Design Specifications
+
+### 8.1 Navbar
+
+| Element | Specification |
+|---------|---------------|
+| Brand | "Railway Express" wordmark, forest green `#123B35` |
+| Background | White `#FFFFFF` |
+| Height | 64px desktop, 56px mobile |
+| Nav links | Essential links only: Home, Search |
+| Auth actions (unauthenticated) | "Login" (text, slate `#263746`) and "Register" (amber `#E5A447` filled button) |
+| Auth actions (authenticated) | Role-based dashboard link + user initial/avatar + "Sign out" |
+| Mobile behavior | Hamburger menu icon; slides out overlay from right; body scroll locked when open; tapping a link closes the menu |
+
+### 8.2 Hero Section
+
+| Element | Specification |
+|---------|---------------|
+| Background | Warm cream `#F5F1E8` |
+| Headline | "Journey Begins with Railway Express" — Manrope, forest green `#123B35`, large scale |
+| Subheadline | Short supporting text — Inter, slate `#263746`, medium scale |
+| Search form | White `#FFFFFF` card; 3 fields: From station, To station, Travel date; primary Search button amber `#E5A447` |
+| Layout | Centered container, generous whitespace, mobile-first stacking (form full-width on mobile, max-width on desktop) |
+| Visual hierarchy | Headline → Subheadline → Search form → Search button |
+
+**Typography (proposal):** Headings — Manrope; Body — Inter.
+
+**Color palette:** Forest green `#123B35`, warm cream `#F5F1E8`, amber `#E5A447`, slate `#263746`, white `#FFFFFF`.
+
+**Responsiveness:** Mobile-first; navbar collapses to hamburger; hero search form stacks vertically on small screens.
