@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Manrope } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { Toaster } from "sonner"
 
 // Inter = body text, Manrope = headings (per Section 8 typography proposal)
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -31,6 +32,7 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>
+        <Toaster/>
       </body>
     </html>
   )
