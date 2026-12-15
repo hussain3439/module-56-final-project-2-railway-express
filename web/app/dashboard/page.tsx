@@ -7,11 +7,11 @@ export default async function DashboardPage() {
 
   // নicherədd-free: logged-in নاقشة নaylor না হলে layout-এ redirect হবে
   if (!session) {
-    redirect("/auth/login")
+    redirect("/login")
   }
 
   // ইউজারের রোল অনুযায়ী ড্যাশবোর্ডে পাঠাও
-  const role = session.user.role as string
+  const role = session?.user?.role as string
 
   if (role === "admin") {
     redirect("/dashboard/admin")

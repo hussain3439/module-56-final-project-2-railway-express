@@ -5,17 +5,13 @@ import { auth } from "@/lib/auth"
 import DashboardHeader from "./_components/DashboardHeader"
 import { DashboardSidebar } from "./_components/DashboardLayout"
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default async function DashboardLayout({children,}: {children: React.ReactNode}) {
   // সার্ভারে session আনো
   const session = await auth.api.getSession({ headers: await headers() })
 
   // login করা না থাকলে login পেজে পাঠাও (auth folder-এ আছে)
   if (!session) {
-    redirect("/auth/login")
+    redirect("/login")
   }
 
   return (

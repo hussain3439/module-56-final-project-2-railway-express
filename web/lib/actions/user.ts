@@ -1,8 +1,9 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { authFetch, protectMutation } from "./core/auth-fetch"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000"
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL
 
 export type UserRow = {
   _id: string
@@ -13,28 +14,24 @@ export type UserRow = {
 }
 
 async function getUsers(): Promise<UserRow[]> {
-  const res = await fetch(`${API_BASE}/api/v1/users`, {
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  })
+  const api = `${API_BASE}/api/v1/users`
+  const res = await authFetch(api)
 
   if (!res.ok) {
     throw new Error(`Failed to fetch users: ${res.status}`)
   }
 
-  const { data } = await res.json()
-  return data as UserRow[]
+  const json = await res.json()
+  return json.data // Express { data: users } পাঠায়, তাই ভেতরের array নিলাম
 }
 
 // role বদলানোর জন্য Express-এর PATCH route ডাকে
 export async function updateUserRole(userId: string, role: string) {
-  const res = await fetch(`${API_BASE}/api/v1/users/${userId}/role`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ role }),
-  })
+  const res = await protectMutation(
+    `${API_BASE}/api/v1/users/${userId}/role`,
+    "PATCH",
+    { role }
+  )
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
