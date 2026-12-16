@@ -16,7 +16,6 @@ import {
 import { createTrainAction } from "@/lib/actions/train"
 import { CreateTrainInput } from "@/app/Types/type"
 import Link from "next/link"
-import { redirect } from "next/navigation"
 
 // স্টেশনের তালিকা (পরে database থেকে আনা যাবে)
 const STATIONS = [
