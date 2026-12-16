@@ -45,6 +45,7 @@ const passengerLinks: MenuItem[] = [
 const operatorLinks: MenuItem[] = [
   { name: "Dashboard", url: "/dashboard/operator", icon: LayoutDashboard },
   { name: "Manage Trains", url: "/dashboard/operator/trains", icon: TrainFront },
+  { name: "Create Trains", url: "/dashboard/operator/create", icon: TrainFront },
   { name: "Manage Schedules", url: "/dashboard/operator/schedules", icon: Ticket },
   { name: "View Bookings", url: "/dashboard/operator/bookings", icon: Users },
 ]
