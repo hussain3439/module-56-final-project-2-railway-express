@@ -9,11 +9,7 @@ type SearchPageParams = {
   passengers?: string
 }
 
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchPageParams>
-}) {
+export default async function SearchPage({searchParams}: {searchParams: Promise<SearchPageParams>}) {
   const params = await searchParams
   const trains = await getAllTrainsAction({
     origin: params.origin,
@@ -47,59 +43,74 @@ export default async function SearchPage({
             No trains found matching your search.
           </p>
         ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {trains.map((train) => (
               <div
                 key={train._id}
-                className="border-railway-forest/10 bg-railway-white rounded-2xl border p-5 shadow-sm"
+                className="group border-railway-forest/10 bg-railway-white hover:border-railway-amber/50 flex flex-col rounded-3xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-railway-forest font-heading text-lg font-bold">
+                <div className="border-railway-forest/15 mb-5 flex items-start justify-between gap-3 border-b border-dashed pb-5">
+                  <div className="min-w-0">
+                    <h3 className="text-railway-forest truncate font-heading text-xl font-bold">
                       {train.name}
                     </h3>
-                    <span className="text-railway-slate/60 text-xs font-medium tracking-wider uppercase">
+                    <span className="bg-railway-forest/5 text-railway-slate mt-2 inline-block rounded-full px-3 py-1 text-[11px] font-medium tracking-wider uppercase">
                       Train #{train.trainNumber}
                     </span>
                   </div>
-                  <span className="text-railway-amber text-lg font-bold">
+                  <span className="bg-railway-amber/15 text-railway-forest shrink-0 rounded-2xl px-3 py-2 text-lg font-bold">
                     ৳{train.fare}
                   </span>
                 </div>
 
-                <div className="text-railway-slate mb-4 space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="text-railway-forest font-medium">
+                <div className="text-railway-slate bg-railway-forest/5 mb-5 space-y-3 rounded-2xl p-4 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-railway-slate/70 text-xs font-medium tracking-wider uppercase">
                       From
                     </span>
-                    <span>{train.origin}</span>
+                    <span className="text-railway-forest font-semibold">
+                      {train.origin}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-railway-forest font-medium">To</span>
-                    <span>{train.destination}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-railway-slate/70 text-xs font-medium tracking-wider uppercase">
+                      To
+                    </span>
+                    <span className="text-railway-forest font-semibold">
+                      {train.destination}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-railway-forest font-medium">
+                  <div className="border-railway-forest/10 flex items-center justify-between gap-2 border-t pt-3">
+                    <span className="text-railway-slate/70 text-xs font-medium tracking-wider uppercase">
                       Departs
                     </span>
-                    <span>{train.departureTime}</span>
+                    <span className="text-railway-forest text-lg font-bold tabular-nums">
+                      {train.departureTime}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-railway-forest font-medium">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-railway-slate/70 text-xs font-medium tracking-wider uppercase">
                       Arrives
                     </span>
-                    <span>{train.arrivalTime}</span>
+                    <span className="text-railway-forest text-lg font-bold tabular-nums">
+                      {train.arrivalTime}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-railway-forest font-medium">
+                  <div className="border-railway-forest/10 flex items-center justify-between gap-2 border-t pt-3">
+                    <span className="text-railway-slate/70 text-xs font-medium tracking-wider uppercase">
                       Seats
                     </span>
-                    <span>{train.capacity}</span>
+                    <span className="bg-railway-white text-railway-forest rounded-full px-3 py-1 text-xs font-semibold">
+                      {train.capacity}
+                    </span>
                   </div>
                 </div>
 
-                <Link href={`/booking?id=${train._id}&${backQuery}`}>
-                  <button className="bg-railway-forest text-railway-white hover:bg-railway-forest/90 w-full rounded-xl py-2.5 font-bold transition-colors">
+                <Link
+                  href={`/booking?id=${train._id}&${backQuery}`}
+                  className="mt-auto"
+                >
+                  <button className="bg-railway-forest text-railway-white group-hover:bg-railway-amber group-hover:text-railway-forest w-full cursor-pointer rounded-2xl py-3 font-bold transition-all duration-300 active:scale-95">
                     Select this train
                   </button>
                 </Link>

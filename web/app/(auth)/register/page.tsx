@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,8 @@ const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
 
 export default function RegisterPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard"
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -58,7 +60,7 @@ export default function RegisterPage() {
     }
 
     toast.success("Signed up successfully!")
-    router.push("/dashboard")
+    router.push(callbackUrl)
   }
 
   return (
@@ -133,7 +135,10 @@ export default function RegisterPage() {
         <CardFooter className="pt-6">
           <p className="text-railway-slate/70 text-center text-sm">
             Already have an account?{" "}
-            <Link href="/login" className="text-railway-amber hover:underline">
+            <Link
+              href={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
+              className="text-railway-amber hover:underline"
+            >
               Sign in
             </Link>
           </p>
