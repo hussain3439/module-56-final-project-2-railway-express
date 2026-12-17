@@ -1,33 +1,24 @@
-import { db } from "../../config/db.ts";
+import { db } from "../../config/db.ts"
 
+// Database-এ train document যেভাবে সেভ হবে
+export interface TrainDoc {
+  // ফর্ম থেকে আসে
+  name: string
+  trainNumber: string
+  origin: string
+  destination: string
+  departureTime: string // "22:30" (Asia/Dhaka সময়)
+  arrivalTime: string
+  arrivesNextDay: boolean
+  fare: number // BDT
 
-// Coach class type
-export type CoachType = "AC" | "Non-AC" | "Shovon";
-
-// Seat position type
-export type SeatPositionType = "window" | "aisle" | "middle";
-
-// Seat object
-export interface Seat {
-  seatNo: string;
-  type: SeatPositionType;
+  // server বসায়
+  capacity: number
+  timezone: string
+  operatorId: string // কে বানিয়েছে
+  createdAt: Date // কখন বানিয়েছে
+  updatedAt: Date
 }
 
-// Coach object
-export interface Coach {
-  coachId: string;
-  type: CoachType;
-  seats: Seat[];
-}
+export const trainCollection = db.collection<TrainDoc>("trains")
 
-// Train database document
-export interface Train {
-  _id: string;
-  trainNumber: string;
-  name: string;
-  operatorId: string;
-  coachLayout: Coach[];
-  createdAt: string;
-}
-
-export const trainCollection = db.collection<Train>('trains')

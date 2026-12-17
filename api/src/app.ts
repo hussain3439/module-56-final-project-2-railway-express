@@ -3,6 +3,8 @@ import router from './routes/index.ts';
 
 const app: Express = express();
 
+app.use(express.json()) // ← নতুন: JSON body পড়ার জন্য
+
 app.use('/api/v1', router)
 
 app.get('/', (req: Request, res: Response) => {

@@ -23,6 +23,40 @@ export async function createTrainAction(trainData: CreateTrainInput): Promise<Tr
   return res.json()
 }
 
+// all train list api — loads every train and applies search filters
+export async function getAllTrainsAction(filters?: {origin?: string, destination?: string
+}): Promise<Train[]> {
+  const params = new URLSearchParams({
+    origin: filters?.origin ?? "",
+    destination: filters?.destination ?? "",
+  })
+
+  const res = await fetch(`${API_BASE}/api/v1/trains/all?${params}`, {
+    cache: "no-store",
+  })
+
+  if (!res.ok) throw new Error("Failed to load trains")
+
+  const json = await res.json()
+  return json.data
+}
+
+// single train by id — public endpoint, no auth required
+export async function getTrainByIdAction(trainId: string): Promise<Train> {
+  const api = `${API_BASE}/api/v1/trains/${trainId}`
+
+  const res = await fetch(api, {
+    cache: "no-store",
+  })
+
+  if (!res.ok) {
+    throw new Error("Failed to load train")
+  }
+
+  const json = await res.json()
+  return json.data
+}
+
 // only see your own operator   train list api:
 export async function getTrainsAction() {
   await requireRole("operator")

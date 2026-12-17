@@ -9,7 +9,14 @@ const inputStyle =
 const labelStyle =
   "flex flex-col gap-1.5 text-xs font-medium text-railway-slate"
 
-export function SearchForm() {
+export type SearchValues = {
+  origin?: string
+  destination?: string
+  date?: string
+  passengers?: string
+}
+
+export function SearchForm({ initialValues }: { initialValues?: SearchValues }) {
   const router = useRouter()
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -32,6 +39,7 @@ export function SearchForm() {
         From
         <input
           name="origin"
+          defaultValue={initialValues?.origin ?? ""}
           placeholder="Khulna"
           required
           className={inputStyle}
@@ -42,6 +50,7 @@ export function SearchForm() {
         To
         <input
           name="destination"
+          defaultValue={initialValues?.destination ?? ""}
           placeholder="Dhaka"
           required
           className={inputStyle}
@@ -50,12 +59,22 @@ export function SearchForm() {
 
       <label className={labelStyle}>
         Date
-        <input name="date" type="date" required className={inputStyle} />
+        <input
+          name="date"
+          type="date"
+          defaultValue={initialValues?.date ?? ""}
+          required
+          className={inputStyle}
+        />
       </label>
 
       <label className={labelStyle}>
         Passengers
-        <select name="passengers" className={inputStyle}>
+        <select
+          name="passengers"
+          defaultValue={initialValues?.passengers ?? "1"}
+          className={inputStyle}
+        >
           <option value="1">1 Passenger</option>
           <option value="2">2 Passengers</option>
           <option value="3">3 Passengers</option>
