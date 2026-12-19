@@ -19,3 +19,40 @@ export type Train = CreateTrainInput & {
   createdAt: string // কখন বানিয়েছে
   updatedAt: string
 }
+
+// বুকিং ডাটার টাইপ
+export type BookingStatus = "unpaid" | "paid" | "cancelled"
+
+export type PassengerDetail = {
+  fullName: string
+  age: string
+  gender: "male" | "female" | "other"
+  idType?: "nid" | "passport" | "birth-certificate"
+  idNumber?: string
+}
+
+export type BookingInput = {
+  trainId: string
+  trainNumber: string
+  trainName: string
+  origin: string
+  destination: string
+  departureTime: string
+  arrivalTime: string
+  fare: number
+  date: string
+  passengers: number
+  seatPreference: "window" | "aisle" | "any"
+  specialRequirements: string
+  contactPhone: string
+  contactEmail: string
+  passengerDetails: PassengerDetail[]
+}
+
+export type Booking = BookingInput & {
+  _id: string
+  userId: string
+  status: BookingStatus
+  createdAt: string
+  updatedAt: string
+}

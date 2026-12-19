@@ -3,7 +3,9 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { getTrainByIdAction } from "@/lib/actions/train"
+import { createBookingAction } from "@/lib/actions/booking"
 import { PassengerForm } from "@/components/shared/passenger-form/PassengerForm"
+import { Train } from "@/app/Types/type"
 
 type BookingPageParams = {
   id?: string
@@ -137,6 +139,8 @@ export default async function BookingPage({searchParams,}: {searchParams: Promis
           <PassengerForm
             passengerCount={passengerCount}
             firstPassenger={firstPassenger}
+            train={train as Train}
+            date={params.date ?? ""}
           />
         </div>
       </div>
