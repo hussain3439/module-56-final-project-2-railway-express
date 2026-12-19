@@ -3,15 +3,12 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { createBookingAction } from "@/lib/actions/booking"
-import {
-  BookingInput,
-  PassengerDetail,
-  Train,
-} from "@/app/Types/type"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { BookingInput, PassengerDetail, Train } from "@/app/Types/type"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "sonner"
 
 type FirstPassenger = {
   fullName?: string | null
@@ -22,8 +19,8 @@ type FirstPassenger = {
 export function PassengerForm({
   passengerCount, // Number of passengers (1 to 3)
   firstPassenger, // Logged-in user's name and email (pre-filled for passenger 1)
-  train,          // Selected train details
-  date,           // Travel date
+  train, // Selected train details
+  date, // Travel date
 }: {
   passengerCount: number
   firstPassenger?: FirstPassenger
@@ -53,11 +50,9 @@ export function PassengerForm({
           fullName: entries[`passenger-${i}-fullName`] ?? "",
           age: entries[`passenger-${i}-age`] ?? "",
           gender: (entries[`passenger-${i}-gender`] ?? "male") as
-            | "male"
-            | "female"
-            | "other",
-          idType: (entries[`passenger-${i}-idType`] ||
-            undefined) as "nid" | "passport" | "birth-certificate" | undefined,
+            "male" | "female" | "other",
+          idType: (entries[`passenger-${i}-idType`] || undefined) as
+            "nid" | "passport" | "birth-certificate" | undefined,
           idNumber: entries[`passenger-${i}-idNumber`] || undefined,
         })
       }
@@ -74,10 +69,9 @@ export function PassengerForm({
         fare: train.fare,
         date,
         passengers: passengerCount,
+
         seatPreference: (entries.seatPreference ?? "any") as
-          | "window"
-          | "aisle"
-          | "any",
+          "window" | "aisle" | "any",
         specialRequirements: entries.specialRequirements ?? "",
         contactPhone: entries.contactPhone ?? "",
         contactEmail: entries.contactEmail ?? "",
@@ -87,6 +81,7 @@ export function PassengerForm({
       // Send the booking to the server and get back the booking ID
       const result = await createBookingAction(bookingData)
       // Redirect to the payment page with the booking ID
+      toast.success('Train ticket booking successfully!')
       router.push(`/payment?bookingId=${result._id}`)
     } catch (err) {
       // Show error alert if anything goes wrong
@@ -108,7 +103,7 @@ export function PassengerForm({
         </CardHeader>
         <CardContent className="p-0">
           {/* Contact fields (phone + email) - shared by all passengers */}
-          <div className="grid gap-4 sm:grid-cols-2 mb-6 p-6">
+          <div className="mb-6 grid gap-4 p-6 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="contactPhone">Contact Phone</Label>
               <Input
@@ -134,10 +129,10 @@ export function PassengerForm({
 
           {/* Repeated passenger blocks (one per passenger count) */}
           {Array.from({ length: passengerCount }).map((_, index) => (
-            <Card key={index} className="w-full mb-4">
+            <Card key={index} className="mb-4 w-full">
               {passengerCount > 1 && (
                 <CardHeader>
-                  <CardTitle className="text-sm font-semibold text-railway-slate/60 uppercase tracking-wider">
+                  <CardTitle className="text-railway-slate/60 text-sm font-semibold tracking-wider uppercase">
                     Passenger {index + 1}
                   </CardTitle>
                 </CardHeader>
@@ -153,7 +148,7 @@ export function PassengerForm({
                       name={`passenger-${index}-fullName`}
                       type="text"
                       defaultValue={
-                        index === 0 ? firstPassenger?.fullName ?? "" : ""
+                        index === 0 ? (firstPassenger?.fullName ?? "") : ""
                       }
                       placeholder="Enter full name"
                       required
@@ -172,9 +167,7 @@ export function PassengerForm({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`passenger-${index}-gender`}>
-                      Gender
-                    </Label>
+                    <Label htmlFor={`passenger-${index}-gender`}>Gender</Label>
                     <Input
                       id={`passenger-${index}-gender`}
                       name={`passenger-${index}-gender`}
@@ -189,9 +182,7 @@ export function PassengerForm({
                     </datalist>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`passenger-${index}-idType`}>
-                      ID Type
-                    </Label>
+                    <Label htmlFor={`passenger-${index}-idType`}>ID Type</Label>
                     <Input
                       id={`passenger-${index}-idType`}
                       name={`passenger-${index}-idType`}
@@ -201,7 +192,9 @@ export function PassengerForm({
                     <datalist id={`idtype-options-${index}`}>
                       <option value="nid">National ID (NID)</option>
                       <option value="passport">Passport</option>
-                      <option value="birth-certificate">Birth Certificate</option>
+                      <option value="birth-certificate">
+                        Birth Certificate
+                      </option>
                     </datalist>
                   </div>
                   <div className="space-y-2">
@@ -232,39 +225,22 @@ export function PassengerForm({
         <CardContent className="p-0">
           <div className="p-6">
             <div className="space-y-4">
+              {/* seat choise */}
               <div className="space-y-2">
-                <Label>Seat Preference</Label>
-                <div className="flex gap-3 sm:flex-wrap">
-                  <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-railway-forest/15 px-4 py-3 text-sm text-railway-forest transition-all hover:border-railway-amber">
-                    <input
-                      type="radio"
-                      name="seatPreference"
-                      value="window"
-                      className="rounded text-railway-forest focus:ring-railway-amber"
-                    />
-                    Window
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-railway-forest/15 px-4 py-3 text-sm text-railway-forest transition-all hover:border-railway-amber">
-                    <input
-                      type="radio"
-                      name="seatPreference"
-                      value="aisle"
-                      className="rounded text-railway-forest focus:ring-railway-amber"
-                    />
-                    Aisle
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-railway-forest/15 px-4 py-3 text-sm text-railway-forest transition-all hover:border-railway-amber">
-                    <input
-                      type="radio"
-                      name="seatPreference"
-                      value="any"
-                      className="rounded text-railway-forest focus:ring-railway-amber"
-                    />
-                    Any
-                  </label>
-                </div>
-              </div>
+                <Label htmlFor="seatPreference">Seat Preference</Label>
 
+                <select
+                  id="seatPreference"
+                  name="seatPreference"
+                  defaultValue="any"
+                  className="h-11 w-full rounded-md border border-input bg-white px-3 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+                >
+                  <option value="any">Any Seat</option>
+                  <option value="window">Window Seat</option>
+                  <option value="aisle">Aisle Seat</option>
+                </select>
+              </div>
+              {/* special requirements */}
               <div className="space-y-2">
                 <Label>Special Requirements</Label>
                 <Input
@@ -273,16 +249,17 @@ export function PassengerForm({
                   placeholder="Any special assistance or meal requirements..."
                 />
               </div>
-
+              {/* check box */}
               <div className="flex items-start gap-3">
                 <input
                   type="checkbox"
                   name="termsAccepted"
-                  className="rounded text-railway-forest focus:ring-railway-amber mt-0.5"
+                  className="text-railway-forest focus:ring-railway-amber mt-0.5 rounded"
                   required
                 />
-                <Label className="text-sm text-railway-slate/70 leading-relaxed">
-                  I agree to the terms and conditions and confirm that the passenger information provided is accurate.
+                <Label className="text-railway-slate/70 text-sm leading-relaxed">
+                  I agree to the terms and conditions and confirm that the
+                  passenger information provided is accurate.
                 </Label>
               </div>
             </div>

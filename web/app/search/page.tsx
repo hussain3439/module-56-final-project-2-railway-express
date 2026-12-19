@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { SearchForm } from "@/components/shared/search-form/SearchForm"
 import { getAllTrainsAction } from "@/lib/actions/train"
+import { ArrowRight } from "lucide-react"
 
 type SearchPageParams = {
   origin?: string
@@ -9,12 +10,19 @@ type SearchPageParams = {
   passengers?: string
 }
 
-export default async function SearchPage({searchParams}: {searchParams: Promise<SearchPageParams>}) {
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchPageParams>
+}) {
   const params = await searchParams
-  const trains = await getAllTrainsAction({
-    origin: params.origin,
-    destination: params.destination,
-  })
+
+  const query = new URLSearchParams({
+    origin: params.origin ?? "",
+    destination: params.destination ?? "",
+  }).toString()
+
+  const trains = await getAllTrainsAction(query)
 
   const backQuery = new URLSearchParams({
     origin: params.origin ?? "",
@@ -108,11 +116,14 @@ export default async function SearchPage({searchParams}: {searchParams: Promise<
 
                 <Link
                   href={`/booking?id=${train._id}&${backQuery}`}
-                  className="mt-auto"
+                  className="group bg-railway-forest shadow-railway-forest/20 hover:bg-railway-amber hover:text-railway-forest mt-auto flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold text-black shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:translate-y-0 active:scale-[0.98]"
                 >
-                  <button className="bg-railway-forest text-railway-white group-hover:bg-railway-amber group-hover:text-railway-forest w-full cursor-pointer rounded-2xl py-3 font-bold transition-all duration-300 active:scale-95">
-                    Select this train
-                  </button>
+                  <span>Select this train</span>
+
+                  <ArrowRight
+                    size={18}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </Link>
               </div>
             ))}

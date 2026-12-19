@@ -1,22 +1,26 @@
-import { Geist_Mono, Inter, Manrope } from "next/font/google"
+import { Geist_Mono, Poppins } from "next/font/google";
 
-import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils"
-import { Toaster } from "sonner"
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { cn } from "@/lib/utils";
+import { Toaster } from "sonner";
+import Navbar from "@/components/shared/Navbar";
 
-// Inter = body text, Manrope = headings (per Section 8 typography proposal)
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-heading" })
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+});
+
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-})
+});
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html
@@ -24,16 +28,18 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "antialiased",
+        poppins.variable,
         fontMono.variable,
-        inter.variable,
-        manrope.variable,
         "font-sans"
       )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
-        <Toaster/>
+        <ThemeProvider>
+          <Navbar />
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }

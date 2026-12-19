@@ -1,6 +1,6 @@
 "use server"
 
-import { Booking, BookingInput } from "@/app/Types/type"
+import { Booking, BookingInput, Train } from "@/app/Types/type"
 import { authFetch, protectMutation } from "@/lib/actions/core/auth-fetch"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000"
@@ -20,20 +20,6 @@ export async function createBookingAction(bookingData: BookingInput): Promise<{ 
   return json.data
 }
 
-// GET /api/v1/bookings — তার নিজের সব বুকিং দেখবে
-export async function getMyBookingsAction(): Promise<Booking[]> {
-  const api = `${API_BASE}/api/v1/bookings`
-
-  const res = await authFetch(api)
-
-  if (!res.ok) {
-    throw new Error("Failed to load bookings")
-  }
-
-  const json = await res.json()
-  return json.data
-}
-
 // GET /api/v1/bookings/:id — তার একটি বুকিং দেখবে
 export async function getBookingByIdAction(bookingId: string): Promise<Booking> {
   const api = `${API_BASE}/api/v1/bookings/${bookingId}`
@@ -47,3 +33,30 @@ export async function getBookingByIdAction(bookingId: string): Promise<Booking> 
   const json = await res.json()
   return json.data
 }
+
+// GET /api/v1/bookings — তার নিজের সব বুকিং দেখবে
+export async function getMyBookingsAction(): Promise<Booking[]> {
+  const api = `${API_BASE}/api/v1/bookings`
+
+  const res = await authFetch(api)
+
+  if (!res.ok) {
+    throw new Error("Failed to load bookings")
+  }
+
+  const json = await res.json()
+  return json.data
+}
+export async function getTrainBookingsAction(trainId: string) {
+  const api = `${API_BASE}/api/v1/bookings/train/${trainId}`
+
+  const res = await authFetch(api)
+
+  if (!res.ok) {
+    throw new Error("Failed to load train bookings")
+  }
+
+  const json = await res.json()
+  return json.data as { train: Train; bookings: Booking[] }
+}
+

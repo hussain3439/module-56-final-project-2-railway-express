@@ -38,7 +38,7 @@ type MenuItem = {
 const passengerLinks: MenuItem[] = [
   { name: "Dashboard", url: "/dashboard/passenger", icon: LayoutDashboard },
   { name: "Search Trains", url: "/search", icon: TrainFront },
-  { name: "My Bookings", url: "/dashboard/passenger/bookings", icon: Ticket },
+  { name: "My Bookings", url: "/dashboard/passenger/my-bookings", icon: Ticket },
   { name: "Profile", url: "/dashboard/passenger/profile", icon: User },
 ]
 

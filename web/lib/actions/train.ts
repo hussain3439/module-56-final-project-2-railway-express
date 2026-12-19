@@ -24,30 +24,23 @@ export async function createTrainAction(trainData: CreateTrainInput): Promise<Tr
 }
 
 // all train list api — loads every train and applies search filters
-export async function getAllTrainsAction(filters?: {origin?: string, destination?: string
-}): Promise<Train[]> {
-  const params = new URLSearchParams({
-    origin: filters?.origin ?? "",
-    destination: filters?.destination ?? "",
-  })
+export async function getAllTrainsAction(query = ""): Promise<Train[]> {
+  const res = await fetch(`${API_BASE}/api/v1/trains/all?${query}`,{ cache: "no-store" })
 
-  const res = await fetch(`${API_BASE}/api/v1/trains/all?${params}`, {
-    cache: "no-store",
-  })
+  if (!res.ok) {
+    throw new Error("Failed to load trains")
+  }
 
-  if (!res.ok) throw new Error("Failed to load trains")
+  const data = await res.json()
 
-  const json = await res.json()
-  return json.data
+  return data.data
 }
+
 
 // single train by id — public endpoint, no auth required
 export async function getTrainByIdAction(trainId: string): Promise<Train> {
-  const api = `${API_BASE}/api/v1/trains/${trainId}`
 
-  const res = await fetch(api, {
-    cache: "no-store",
-  })
+  const res = await fetch(`${API_BASE}/api/v1/trains/${trainId}`, {cache: "no-store"})
 
   if (!res.ok) {
     throw new Error("Failed to load train")

@@ -1,11 +1,11 @@
+
 import Link from "next/link"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { getTrainByIdAction } from "@/lib/actions/train"
-import { createBookingAction } from "@/lib/actions/booking"
 import { PassengerForm } from "@/components/shared/passenger-form/PassengerForm"
-import { Train } from "@/app/Types/type"
+import type { Train } from "@/app/Types/type"
 
 type BookingPageParams = {
   id?: string
@@ -15,133 +15,217 @@ type BookingPageParams = {
   passengers?: string
 }
 
-type FirstPassenger = {
-  fullName?: string | null
-  email?: string | null
-}
+export default async function BookingPage({searchParams}: {searchParams: Promise<BookingPageParams>}) {
 
-function BackLink({ href }: { href: string }) {
-  return (
-    <Link
-      href={href}
-      className="border-railway-forest/10 bg-railway-white text-railway-forest hover:border-railway-amber mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-sm transition-all hover:-translate-x-1"
-    >
-      ← Back to search results
-    </Link>
-  )
-}
-
-function ErrorView({ href, message }: { href: string; message: string }) {
-  return (
-    <main className="mx-auto min-h-svh w-full max-w-2xl px-4 py-10">
-      <BackLink href={href} />
-      <p className="rounded-3xl border border-red-200 bg-red-50 p-10 text-center font-medium text-red-600">
-        {message}
-      </p>
-    </main>
-  )
-}
-
-function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="bg-railway-forest/5 rounded-2xl p-4">
-      <p className="text-railway-slate/70 text-[11px] font-medium tracking-wider uppercase">
-        {label}
-      </p>
-      <p className="text-railway-forest mt-1 font-semibold">{value}</p>
-    </div>
-  )
-}
-
-export default async function BookingPage({searchParams,}: {searchParams: Promise<BookingPageParams>}) {
+  // 1. URL থেকে search information নেওয়া
   const params = await searchParams
 
+  // 2. আগের search information দিয়ে back URL তৈরি
   const backQuery = new URLSearchParams({
     origin: params.origin ?? "",
     destination: params.destination ?? "",
     date: params.date ?? "",
     passengers: params.passengers ?? "1",
   }).toString()
+
   const backHref = `/search?${backQuery}`
 
-  const passengerCount = Math.min(3, Math.max(1, parseInt(params.passengers ?? "1", 10)))
+  // 3. Passenger count নির্ধারণ
+  const requestedCount = parseInt(params.passengers ?? "1", 10) || 1
+  const passengerCount = Math.min(3, Math.max(1, requestedCount))
 
-  // --- Auth check: redirect to login if not logged in ---
-  const session = await auth.api.getSession({ headers: await headers() })
+  // 4. User login করেছে কিনা check
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  // Login না থাকলে login page-এ পাঠানো
   if (!session) {
-    const callbackUrl = encodeURIComponent(
-      `/booking?id=${params.id}&origin=${encodeURIComponent(params.origin ?? "")}&destination=${encodeURIComponent(params.destination ?? "")}&date=${encodeURIComponent(params.date ?? "")}&passengers=${encodeURIComponent(params.passengers ?? "1")}`
-    )
-    redirect(`/login?callbackUrl=${callbackUrl}`)
+    const bookingQuery = new URLSearchParams({
+      id: params.id ?? "",
+      origin: params.origin ?? "",
+      destination: params.destination ?? "",
+      date: params.date ?? "",
+      passengers: params.passengers ?? "1",
+    }).toString()
+
+    const callbackUrl = `/booking?${bookingQuery}`
+
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`)
   }
 
-  const firstPassenger: FirstPassenger = {
+  // 5. Logged-in user-এর information
+  const firstPassenger = {
     fullName: session.user.name ?? null,
     email: session.user.email ?? null,
   }
 
+  // 6. Train ID check
   if (!params.id) {
-    return <ErrorView href={backHref} message="No train selected." />
+    return (
+      <main className="mx-auto min-h-svh max-w-2xl px-4 py-10">
+        <Link href={backHref} className="mb-6 inline-block">
+          ← Back to search results
+        </Link>
+
+        <p className="rounded-2xl bg-red-50 p-8 text-center text-red-600">
+          No train selected.
+        </p>
+      </main>
+    )
   }
 
-  let train
+  // 7. Selected train-এর information আনা
+  let train: Train | null = null
+
   try {
     train = await getTrainByIdAction(params.id)
   } catch {
-    return <ErrorView href={backHref} message="Failed to load train details." />
+    return (
+      <main className="mx-auto min-h-svh max-w-2xl px-4 py-10">
+        <Link href={backHref} className="mb-6 inline-block">
+          ← Back to search results
+        </Link>
+
+        <p className="rounded-2xl bg-red-50 p-8 text-center text-red-600">
+          Failed to load train details.
+        </p>
+      </main>
+    )
   }
 
+  // 8. Train পাওয়া গেছে কিনা check
   if (!train) {
-    return <ErrorView href={backHref} message="Train not found." />
+    return (
+      <main className="mx-auto min-h-svh max-w-2xl px-4 py-10">
+        <Link href={backHref} className="mb-6 inline-block">
+          ← Back to search results
+        </Link>
+
+        <p className="rounded-2xl bg-red-50 p-8 text-center text-red-600">
+          Train not found.
+        </p>
+      </main>
+    )
   }
 
+  // 9. Booking page UI
   return (
     <main className="mx-auto min-h-svh w-full max-w-2xl px-4 py-10">
-      <BackLink href={backHref} />
 
-      <div className="border-railway-forest/10 bg-railway-white overflow-hidden rounded-3xl border shadow-xl">
-        <div className="bg-railway-forest text-railway-white p-6 sm:p-8">
-          <p className="text-railway-amber text-xs font-semibold tracking-widest uppercase">
+      {/* Back button */}
+      <Link
+        href={backHref}
+        className="mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-sm transition hover:-translate-x-1"
+      >
+        ← Back to search results
+      </Link>
+
+      <div className="overflow-hidden rounded-3xl border border-railway-forest/10 bg-railway-white shadow-xl">
+
+        {/* Train information */}
+        <div className="bg-railway-forest p-6 text-railway-white sm:p-8">
+
+          <p className="text-xs font-semibold uppercase tracking-widest text-railway-amber">
             Book your ticket
           </p>
-          <h1 className="font-heading mt-2 text-2xl font-bold sm:text-3xl">{train.name}</h1>
-          <p className="mt-1 text-sm opacity-70">Train #{train.trainNumber}</p>
 
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+            {train.name}
+          </h1>
+
+          <p className="mt-1 text-sm opacity-70">
+            Train #{train.trainNumber}
+          </p>
+
+          {/* Departure and Arrival */}
           <div className="mt-8 flex items-center gap-4">
+
             <div>
-              <p className="text-2xl font-bold tabular-nums sm:text-3xl">{train.departureTime}</p>
-              <p className="mt-1 text-sm opacity-70">{train.origin}</p>
+              <p className="text-2xl font-bold">
+                {train.departureTime}
+              </p>
+              <p className="mt-1 text-sm opacity-70">
+                {train.origin}
+              </p>
             </div>
-            <div className="text-railway-amber flex flex-1 items-center gap-2">
-              <span className="bg-railway-amber/40 h-px flex-1" />
-              <span aria-hidden="true">🚆</span>
-              <span className="bg-railway-amber/40 h-px flex-1" />
+
+            <div className="flex flex-1 items-center gap-2 text-railway-amber">
+              <span className="h-px flex-1 bg-railway-amber/40" />
+              🚆
+              <span className="h-px flex-1 bg-railway-amber/40" />
             </div>
+
             <div className="text-right">
-              <p className="text-2xl font-bold tabular-nums sm:text-3xl">{train.arrivalTime}</p>
-              <p className="mt-1 text-sm opacity-70">{train.destination}</p>
+              <p className="text-2xl font-bold">
+                {train.arrivalTime}
+              </p>
+              <p className="mt-1 text-sm opacity-70">
+                {train.destination}
+              </p>
             </div>
+
           </div>
         </div>
 
+        {/* Booking information */}
         <div className="p-6 sm:p-8">
+
           <div className="grid gap-3 sm:grid-cols-3">
-            <InfoItem label="Date" value={params.date || "—"} />
-            <InfoItem label="Passengers" value={params.passengers ?? "1"} />
-            <InfoItem label="Capacity" value={train.capacity} />
+
+            {/* Date */}
+            <div className="rounded-2xl bg-railway-forest/5 p-4">
+              <p className="text-xs uppercase text-railway-slate/70">
+                Date
+              </p>
+              <p className="mt-1 font-semibold text-railway-forest">
+                {params?.date}
+              </p>
+            </div>
+
+            {/* Passengers */}
+            <div className="rounded-2xl bg-railway-forest/5 p-4">
+              <p className="text-xs uppercase text-railway-slate/70">
+                Passengers
+              </p>
+              <p className="mt-1 font-semibold text-railway-forest">
+                {passengerCount}
+              </p>
+            </div>
+
+            {/* Capacity */}
+            <div className="rounded-2xl bg-railway-forest/5 p-4">
+              <p className="text-xs uppercase text-railway-slate/70">
+                Capacity
+              </p>
+              <p className="mt-1 font-semibold text-railway-forest">
+                {train.capacity}
+              </p>
+            </div>
+
           </div>
 
-          <div className="border-railway-forest/15 my-6 flex items-center justify-between border-t border-dashed pt-6">
-            <span className="text-railway-slate text-sm font-medium">Fare</span>
-            <span className="text-railway-forest text-3xl font-bold">৳{train.fare}</span>
+          {/* Fare */}
+          <div className="my-6 flex items-center justify-between border-t border-dashed border-railway-forest/15 pt-6">
+
+            <span className="text-sm font-medium text-railway-slate">
+              Fare
+            </span>
+
+            <span className="text-3xl font-bold text-railway-forest">
+              ৳{train.fare}
+            </span>
+
           </div>
 
+          {/* Passenger form */}
           <PassengerForm
             passengerCount={passengerCount}
             firstPassenger={firstPassenger}
-            train={train as Train}
+            train={train}
             date={params.date ?? ""}
           />
+
         </div>
       </div>
     </main>
